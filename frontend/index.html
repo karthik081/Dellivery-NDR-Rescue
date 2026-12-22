@@ -1,0 +1,903 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dellivery NDR Rescue</title>
+
+    <style>
+        :root {
+            font-family: Inter, system-ui, Arial, sans-serif;
+            color: #172033;
+            background: #f4f6fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        .top {
+            background: #111c35;
+            color: white;
+            padding: 22px 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .top span {
+            color: #b9c5dc;
+            font-size: 13px;
+        }
+
+        .wrap {
+            max-width: 1400px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e3e8f1;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 3px 14px #18274608;
+            min-width: 0;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 28px;
+            margin-top: 8px;
+        }
+
+        .muted {
+            color: #748098;
+            font-size: 13px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        button, input, select {
+            font: inherit;
+            border: 1px solid #d8dfeb;
+            border-radius: 9px;
+            padding: 10px;
+            background: white;
+        }
+
+        button {
+            cursor: pointer;
+            background: #254fd7;
+            color: white;
+            border: 0;
+        }
+
+        button.secondary {
+            background: #edf1fa;
+            color: #24324d;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        td, th {
+            text-align: left;
+            padding: 11px 8px;
+            border-bottom: 1px solid #edf0f5;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #52617a;
+            background: #f8faff;
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+            cursor: pointer;
+        }
+
+        .pill {
+            padding: 4px 8px;
+            border-radius: 99px;
+            background: #eef2ff;
+            color: #3852a4;
+        }
+
+        .chat {
+            height: 370px;
+            overflow: auto;
+            background: #f7f9fd;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+
+        .msg {
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin: 8px 0;
+            max-width: 88%;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .agent {
+            background: white;
+            border: 1px solid #e3e8f1;
+        }
+
+        .customer {
+            background: #dce7ff;
+            margin-left: auto;
+        }
+
+        .send {
+            display: flex;
+            gap: 8px;
+        }
+
+        .send input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .small {
+            font-size: 12px;
+        }
+
+        .conversation-id {
+            color: #52617a;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        @media (max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .top {
+                padding: 18px 20px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top">
+    <div>
+        <h1>
+            Dellivery
+            <span style="color:#8fa9ff">NDR Rescue</span>
+        </h1>
+        <span>Last-mile delivery recovery operations</span>
+    </div>
+
+    <span id="health">Connecting...</span>
+</header>
+
+
+<main class="wrap">
+
+    <!-- DASHBOARD METRICS -->
+
+    <section class="stats">
+
+        <div class="card stat">
+            <div class="muted">Contacted</div>
+            <b id="contacted">0</b>
+        </div>
+
+        <div class="card stat">
+            <div class="muted">Resolved</div>
+            <b id="resolved">0</b>
+        </div>
+
+        <div class="card stat">
+            <div class="muted">Rescued %</div>
+            <b id="rescued">0%</b>
+        </div>
+
+        <div class="card stat">
+            <div class="muted">Conversations</div>
+            <b id="total">0</b>
+        </div>
+
+    </section>
+
+
+    <!-- MAIN APPLICATION -->
+
+    <section class="layout">
+
+        <!-- CONVERSATION LIST -->
+
+        <div class="card">
+
+            <div class="toolbar">
+
+                <div>
+                    <b>Conversations</b>
+                    <div class="muted">
+                        Select a shipment to inspect its chat
+                    </div>
+                </div>
+
+                <button
+                    class="secondary"
+                    onclick="refresh()"
+                >
+                    Refresh
+                </button>
+
+            </div>
+
+
+            <div style="overflow:auto">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>AWB</th>
+                            <th>Brand</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Conversation ID</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rows">
+
+                        <tr>
+                            <td colspan="6" class="muted">
+                                Loading conversations...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- START NEW CONVERSATION -->
+
+            <div style="display:flex;gap:8px;margin-top:16px">
+
+                <input
+                    id="awb"
+                    placeholder="Enter AWB"
+                    style="flex:1"
+                >
+
+                <button onclick="start()">
+                    Start chat
+                </button>
+
+            </div>
+
+
+            <p class="muted small">
+                Live NDR ingestion requires TMS_API_KEY on the server.
+                Evaluation endpoints are separately controlled by
+                ENABLE_EVAL_ENDPOINTS.
+            </p>
+
+        </div>
+
+
+        <!-- CUSTOMER CHAT -->
+
+        <div class="card">
+
+            <div class="toolbar">
+
+                <div>
+                    <b id="chatTitle">
+                        Customer conversation
+                    </b>
+
+                    <div class="muted" id="chatSub">
+                        No conversation selected
+                    </div>
+                </div>
+
+                <button
+                    class="secondary"
+                    id="takeover"
+                    onclick="toggleTakeover()"
+                    disabled
+                >
+                    Take over
+                </button>
+
+            </div>
+
+
+            <div class="chat" id="chat">
+
+                <div class="muted">
+                    Choose a conversation from the list.
+                </div>
+
+            </div>
+
+
+            <div class="send">
+
+                <input
+                    id="reply"
+                    placeholder="Type customer message for demo..."
+                    autocomplete="off"
+                >
+
+                <button onclick="send()">
+                    Send
+                </button>
+
+            </div>
+
+
+            <div
+                id="notice"
+                class="muted small"
+                style="margin-top:9px"
+            ></div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+// --------------------------------------------------
+// API CONFIGURATION
+// --------------------------------------------------
+
+const isLiveServer =
+    ["localhost", "127.0.0.1"].includes(location.hostname) &&
+    location.port === "5500";
+
+const API_BASE = isLiveServer
+    ? "http://127.0.0.1:8000"
+    : window.location.origin;
+
+let selected = null;
+let takeover = false;
+
+
+// --------------------------------------------------
+// API HELPER
+// --------------------------------------------------
+
+async function api(url, opt = {}) {
+
+    const response = await fetch(
+        `${API_BASE}${url}`,
+        {
+            headers: {
+                "Content-Type": "application/json",
+                ...(opt.headers || {})
+            },
+            ...opt
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || "Request failed"
+        );
+    }
+
+    return data;
+}
+
+
+// --------------------------------------------------
+// HTML ESCAPING
+// --------------------------------------------------
+
+function esc(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]
+    );
+}
+
+
+// --------------------------------------------------
+// DASHBOARD REFRESH
+// --------------------------------------------------
+
+async function refresh() {
+
+    try {
+
+        const [cs, metrics] = await Promise.all([
+
+            api("/api/conversations"),
+
+            api("/api/metrics")
+
+        ]);
+
+
+        // BUILD CONVERSATION TABLE
+
+        const rows = cs.items.map(x => {
+
+            const createdAt = x.created_at
+                ? new Date(
+                    x.created_at
+                ).toLocaleString()
+                : "-";
+
+            const shortId = x.id
+                ? x.id.slice(0, 8) + "..."
+                : "-";
+
+            const safeId = esc(x.id || "");
+
+
+            return `
+                <tr onclick="openChat('${safeId}')">
+
+                    <td>${esc(x.awb || "-")}</td>
+
+                    <td>${esc(x.brand || "-")}</td>
+
+                    <td>${esc(x.reason_code || "-")}</td>
+
+                    <td>
+                        <span class="pill">
+                            ${esc(x.status || "-")}
+                        </span>
+                    </td>
+
+                    <td
+                        class="conversation-id"
+                        title="${safeId}"
+                    >
+                        ${esc(shortId)}
+                    </td>
+
+                    <td>${esc(createdAt)}</td>
+
+                </tr>
+            `;
+
+        }).join("");
+
+
+        document.getElementById("rows").innerHTML =
+
+            rows ||
+
+            `
+                <tr>
+                    <td colspan="6" class="muted">
+                        No conversations yet.
+                        Start one using an AWB below.
+                    </td>
+                </tr>
+            `;
+
+
+        // UPDATE METRIC CARDS
+
+        const values = [
+
+            ["contacted", metrics.contacted],
+
+            ["resolved", metrics.resolved],
+
+            [
+                "rescued",
+                metrics.rescued_percent + "%"
+            ],
+
+            ["total", metrics.total]
+
+        ];
+
+
+        for (const [id, value] of values) {
+
+            document.getElementById(id).textContent = value;
+
+        }
+
+
+        document.getElementById("health").textContent =
+            "API online";
+
+        document.getElementById("health").style.color =
+            "#8ff0b0";
+
+
+    } catch (error) {
+
+        document.getElementById("notice").textContent =
+            error.message;
+
+        document.getElementById("health").textContent =
+            "API unavailable";
+
+        document.getElementById("health").style.color =
+            "#ff8888";
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// OPEN CUSTOMER CONVERSATION
+// --------------------------------------------------
+
+async function openChat(id) {
+
+    try {
+
+        selected = id;
+
+        const data = await api(
+            "/api/conversations/" + encodeURIComponent(id)
+        );
+
+
+        document.getElementById("chatTitle").textContent =
+            data.awb || "Customer conversation";
+
+
+        document.getElementById("chatSub").textContent =
+            (data.brand || "") +
+            " · " +
+            (data.reason_code || "");
+
+
+        takeover = Boolean(data.human_takeover);
+
+
+        const takeoverButton =
+            document.getElementById("takeover");
+
+        takeoverButton.disabled = false;
+
+        takeoverButton.textContent =
+            takeover ? "Resume agent" : "Take over";
+
+
+        draw(data.messages || []);
+
+
+        document.getElementById("notice").textContent = "";
+
+
+    } catch (error) {
+
+        document.getElementById("notice").textContent =
+            error.message;
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// DISPLAY CHAT MESSAGES
+// --------------------------------------------------
+
+function draw(messages) {
+
+    const chat = document.getElementById("chat");
+
+    chat.innerHTML = messages.map(message => {
+
+        const sender = message.sender === "customer"
+            ? "customer"
+            : "agent";
+
+        return `
+            <div class="msg ${sender}">
+                <b>${esc(message.sender)}</b>
+                <br>
+                ${esc(message.text)}
+            </div>
+        `;
+
+    }).join("");
+
+
+    chat.scrollTop = chat.scrollHeight;
+
+}
+
+
+// --------------------------------------------------
+// START NEW CONVERSATION
+// --------------------------------------------------
+
+async function start() {
+
+    const awb = document
+        .getElementById("awb")
+        .value
+        .trim();
+
+    if (!awb) {
+
+        alert("Please enter a valid AWB.");
+
+        return;
+
+    }
+
+
+    try {
+
+        const data = await api(
+            "/api/conversations",
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+                    awb: awb
+                })
+            }
+        );
+
+
+        document.getElementById("awb").value = "";
+
+
+        await refresh();
+
+        await openChat(data.conversation_id);
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// SEND CUSTOMER MESSAGE
+// --------------------------------------------------
+
+async function send() {
+
+    if (!selected) {
+
+        alert("Please select a conversation first.");
+
+        return;
+
+    }
+
+
+    const input = document.getElementById("reply");
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+
+    try {
+
+        await api(
+            "/api/conversations/" +
+            encodeURIComponent(selected) +
+            "/messages",
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+                    text: text
+                })
+            }
+        );
+
+
+        input.value = "";
+
+
+        await openChat(selected);
+
+        await refresh();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// HUMAN TAKEOVER
+// --------------------------------------------------
+
+async function toggleTakeover() {
+
+    if (!selected) return;
+
+
+    const newState = !takeover;
+
+
+    try {
+
+        await api(
+            "/api/conversations/" +
+            encodeURIComponent(selected) +
+            "/takeover",
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+                    enabled: newState
+                })
+            }
+        );
+
+
+        takeover = newState;
+
+
+        document.getElementById("takeover").textContent =
+            takeover ? "Resume agent" : "Take over";
+
+
+        document.getElementById("notice").textContent =
+            takeover
+                ? "Human takeover enabled"
+                : "Agent resumed";
+
+
+        await openChat(selected);
+
+        await refresh();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// INITIALIZE APPLICATION
+// --------------------------------------------------
+
+async function initialize() {
+
+    try {
+
+        await api("/api/health");
+
+        await refresh();
+
+    } catch (error) {
+
+        document.getElementById("health").textContent =
+            "API unavailable";
+
+        document.getElementById("health").style.color =
+            "#ff8888";
+
+        document.getElementById("notice").textContent =
+            error.message;
+
+    }
+
+}
+
+
+// AUTO REFRESH
+
+initialize();
+
+setInterval(refresh, 15000);
+
+
+// ENTER KEY SENDS CUSTOMER MESSAGE
+
+document.getElementById("reply").addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+
+            send();
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>

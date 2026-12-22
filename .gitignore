@@ -1,0 +1,25 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.DS_Store
+# Environment variables and secrets
+.env.*
+!.env.example
+
+# Additional Python environments
+backend/.venv/
+venv/
+
+# Database files
+*.sqlite
+*.sqlite3
+
+# Logs and test coverage
+*.log
+.coverage
+htmlcov/
+coverage.xml

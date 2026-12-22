@@ -1,0 +1,30 @@
+
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    runtime: python
+    plan: free
+
+    buildCommand: pip install -r backend/requirements.txt
+
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+    healthCheckPath: /api/health
+
+    envVars:
+      - key: APP_ENV
+        value: production
+
+      # Keep enabled for assessment evaluation
+      - key: ENABLE_EVAL_ENDPOINTS
+        value: "true"
+
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+
+      # Enter the actual key securely in Render Dashboard
+      - key: TMS_API_KEY
+        sync: false
+
+      - key: DATABASE_PATH
+        value: ./dellivery.db
