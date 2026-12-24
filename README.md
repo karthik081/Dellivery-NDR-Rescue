@@ -311,4 +311,86 @@ Further work is required before production deployment.
 
 ---
 
+## Demo Access and Test Information
+
+### Live Demo
+- Application: https://dellivery-ndr-rescue-5ewz.onrender.com
+- API Documentation: https://dellivery-ndr-rescue-5ewz.onrender.com/docs
+- Health Check: https://dellivery-ndr-rescue-5ewz.onrender.com/api/health
+
+### Test Login
+- Username/password authentication is not implemented in this pilot.
+- The operations dashboard is accessible directly.
+- TMS sandbox access requires a valid API key configured through environment variables.
+- No production customer credentials are provided.
+
+### Automated Test Results
+
+Command:
+`python -m pytest tests -v`
+
+Result:
+- Language detection: PASSED
+- Safety intent classification: PASSED
+- PII masking: PASSED
+- Total: 3 tests passed.
+
+Python compilation was also verified successfully.
+
+### Manual Verification Status
+
+| Feature | Verification |
+|---|---|
+| Shipment retrieval | Passed against TMS sandbox |
+| Delivery reattempt | Passed against TMS sandbox |
+| Customer opt-out | Passed against TMS sandbox |
+| COD-to-prepaid | Passed against TMS sandbox |
+| Address correction | Passed against TMS sandbox |
+| Customer refusal / RTO | Passed against TMS sandbox |
+| Duplicate prepaid confirmation | Passed against local backend |
+| Live health endpoint | Passed |
+| Live dashboard connection | Passed |
+| Live NDR retrieval | Passed |
+
+Note: Transactional recovery workflows were manually verified locally against the sandbox. They have not all been repeated end-to-end on the hosted deployment.
+
+## Feature Status
+
+### Implemented in the Pilot
+- FastAPI REST backend.
+- TMS sandbox integration.
+- Multilingual rule-based customer agent.
+- Delivery reattempt workflow.
+- Customer-confirmed address correction.
+- COD-to-prepaid conversion.
+- Customer refusal and RTO handling.
+- STOP / opt-out handling.
+- Human takeover.
+- Conversation history and shipment timeline.
+- Operations dashboard and metrics.
+
+### Pending Improvements
+- Production WhatsApp integration.
+- Durable reminder scheduler.
+- 300-example conversation outcome evaluation.
+- Advanced multilingual intent and date parsing.
+- Persistent production database.
+- Authentication and role-based access control.
+- Advanced operational analytics.
+
+## AI Usage Log
+
+ChatGPT was used as a development assistant during this project for:
+- Understanding Python, FastAPI and TMS integration errors.
+- Reviewing and debugging application code.
+- Suggesting implementation improvements.
+- Preparing technical documentation.
+- Troubleshooting GitHub and Render deployment.
+
+All generated suggestions were reviewed and adapted during implementation. The automated tests and manual sandbox workflows were used to validate the application.
+
+The deployed customer agent itself uses deterministic, rule-based intent classification and predefined language templates. It does not currently make runtime LLM API calls.
+
+---
+
 **Dellivery NDR Rescue | Forward Deployed Engineer Pilot**
